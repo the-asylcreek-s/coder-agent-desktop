@@ -1,0 +1,10 @@
+# Linux-compatible selection from /etc/nix-darwin book:darwin.nix.
+# No casks or service autostart. System desktop packages use apt; Ghostty uses Nix.
+brew "carapace"
+brew "fd"
+brew "jq"
+brew "just"
+brew "lazygit"
+brew "neovim"
+brew "ripgrep"
+brew "tmux"

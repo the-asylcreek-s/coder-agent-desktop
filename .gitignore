@@ -1,0 +1,8 @@
+.terraform/
+*.tfstate*
+*.tfplan
+*.tfvars
+home-manager.tar.gz
+__pycache__/
+*.pyc
+.env*
