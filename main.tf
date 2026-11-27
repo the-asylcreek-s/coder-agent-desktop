@@ -136,7 +136,7 @@ resource "terraform_data" "snippet" {
     workspace = local.workspace_id
     node      = local.node
     cloud_config = "#cloud-config\n${yamlencode({
-      hostname         = "agent-${local.vm_id}"
+      hostname         = data.coder_workspace.me.name
       manage_etc_hosts = true
       timezone         = "Africa/Lagos"
       users            = [{ name = "coder", groups = ["sudo"], shell = "/bin/bash", lock_passwd = true, sudo = "ALL=(ALL) NOPASSWD:ALL" }]
