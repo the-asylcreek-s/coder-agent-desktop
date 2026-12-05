@@ -1,5 +1,6 @@
 """Guard the launcher ownership and initial-version contract."""
 import importlib.util
+import json
 import os
 from pathlib import Path
 import tempfile
@@ -43,6 +44,21 @@ class BootstrapTests(unittest.TestCase):
         unit.symlink_to('/nix/store/test/t3code.service')
         with self.assertRaisesRegex(RuntimeError, 'release t3code.service'):
             bootstrap.ensure_service(self.home)
+
+    def test_captures_current_t3_pair_instructions_and_legacy_presentation(self):
+        pair_log = '\n'.join(
+            json.dumps({'_SYSTEMD_INVOCATION_ID': 'ready', 'MESSAGE': line})
+            for line in (
+                'T3 Code server is ready.',
+                'Connection string: http://10.0.100.108:3773',
+                'Run `t3 pair` on this machine to connect a device.',
+            )
+        )
+        cache = self.home / 'state/t3-first-start.log'
+        with patch.object(bootstrap.subprocess, 'check_output', return_value=pair_log):
+            output = bootstrap.capture(cache, attempts=2, delay=0)
+        self.assertIn('Run `t3 pair` on this machine to connect a device.', output)
+        self.assertEqual(cache.stat().st_mode & 0o777, 0o600)
 
 if __name__ == '__main__':
     unittest.main()

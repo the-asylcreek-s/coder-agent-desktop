@@ -29,6 +29,12 @@ def ensure_service(home):
     subprocess.run(['systemctl', '--user', 'enable', '--now', 't3code.service'], check=True)
 
 
+def is_startup_presentation(output):
+    if 'T3 Code server is ready.' not in output:
+        return False
+    return ('Pairing URL:' in output and 'App link:' in output) or 't3 pair' in output
+
+
 def capture(path, attempts=600, delay=1):
     if path.exists():
         return path.read_text()
@@ -44,11 +50,11 @@ def capture(path, attempts=600, delay=1):
             if invocation:
                 invocations.setdefault(invocation, []).append(str(entry.get('MESSAGE', '')))
         # Early service attempts can fail while T3 is being installed.
-        # Select the first emitted pairing presentation, not the first service attempt.
-        output = next(('\n'.join(messages) for messages in invocations.values()
-                       if any('Pairing URL:' in message for message in messages)), '')
-        # Wait for the complete startup presentation, including the QR code, to settle.
-        if 'T3 Code server is ready.' in output and 'Pairing URL:' in output and 'App link:' in output and output == previous:
+        # Select the first emitted startup presentation, not the first service attempt.
+        output = next((text for text in ('\n'.join(messages) for messages in invocations.values())
+                       if is_startup_presentation(text)), '')
+        # Wait for the complete startup presentation (pairing instructions or legacy QR output) to settle.
+        if output and output == previous:
             path.parent.mkdir(parents=True, exist_ok=True)
             temporary = path.with_suffix('.tmp')
             descriptor = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
