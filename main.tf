@@ -27,8 +27,7 @@ data "coder_parameter" "memory" {
   default      = "8192"
   mutable      = true
   validation {
-    min = 4096
-    max = 8192
+    min = 8192
   }
 }
 data "coder_parameter" "cores" {

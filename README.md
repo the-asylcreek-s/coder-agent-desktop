@@ -11,8 +11,8 @@ Helium, T3 and Little Snitch network history.
 
 ## Defaults
 
-- 4 cores, 8 GiB RAM, 100 GiB disk on local-lvm2. RAM supports 4 to 8 GiB;
-  disk supports 50 to 100 GiB and can only grow.
+- 4 cores, 8 GiB RAM, 100 GiB disk on local-lvm2. RAM has an 8 GiB minimum
+  and no template maximum. Disk supports 50 to 100 GiB and can only grow.
 - Choose an unused Proxmox VM ID from 13000 to 13999. Clean base VM is 9010.
 - DHCP on vmbr0, DNS server `10.0.10.1`, no search domain, timezone Africa/Lagos.
 - Direct LAN access. This template does not use the isolated template's firewall,
